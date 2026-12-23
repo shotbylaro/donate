@@ -247,6 +247,30 @@
             font-weight: 700;
         }
 
+        .jazyky {
+            display: flex;
+            justify-content: center;
+            gap: 0.35rem;
+            margin-bottom: 1rem;
+        }
+
+        .jazyky button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-height: 32px;
+            padding: 0 0.7rem;
+            cursor: pointer;
+        }
+
+        .jazyky button[aria-pressed="true"] {
+            background: var(--accent-color);
+            color: var(--bg-color);
+        }
+
         .footer-back {
             display: inline-block;
             margin-top: 2rem;
@@ -266,24 +290,25 @@
 <div class="wrapper">
     <!-- Čistý text vpravo s jemnějším moderním fontem -->
     <div class="side-text">
-        <h1>Podpoř moji tvorbu</h1>
-        <p>Každým příspěvkem mi pomáháš tvořit nový obsah, financovat vybavení a vymýšlet další random sidequesty pod značkou SHOTBYLARO. Díky moc za podporu!</p>
+        <h1 data-t="h">Podpoř moji tvorbu</h1>
+        <p data-t="p">Každým příspěvkem mi pomáháš tvořit nový obsah, financovat vybavení a vymýšlet další random sidequesty pod značkou SHOTBYLARO. Díky moc za podporu!</p>
     </div>
 
     <!-- Hlavní karta vlevo -->
     <div class="container">
         <div class="logo-title">SHOTBYLARO</div>
-        <p class="subtitle">Pokud chceš podpořit moji tvorbu, můžeš využít Revolut nebo převod v CZK či EUR.</p>
+        <div class="jazyky"><button type="button" data-lang="cs">CZ</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button></div>
+        <p class="subtitle" data-t="s">Pokud chceš podpořit moji tvorbu, můžeš využít Revolut nebo převod v CZK či EUR.</p>
 
         <div class="options-grid">
             <!-- Revolut Tlačítko -->
             <a href="https://revolut.me/romangrig" target="_blank" rel="noopener" class="btn btn-revolut">
-                <span>Podpořit přes Revolut</span>
+                <span data-t="r">Podpořit přes Revolut</span>
             </a>
 
             <!-- Oddělovač -->
             <div class="divider">
-                <span>nebo</span>
+                <span data-t="n">nebo</span>
             </div>
 
             <!-- KB Box s přepínačem měn -->
@@ -313,11 +338,26 @@
             </div>
         </div>
 
-        <a href="https://www.shotbylaro.eu" class="footer-back">← Zpět na hlavní web shotbylaro.eu</a>
+        <a href="https://www.shotbylaro.eu" class="footer-back" data-t="z">← Zpět na hlavní web shotbylaro.eu</a>
     </div>
 </div>
 
 <script>
+    // čeština je přímo v HTML, ostatní jazyky se jen dosadí; ?lang= posílá appka Bowtie
+    const TEXTY = {"en": {"t": "Support my work", "h": "Support my work", "p": "Every contribution helps me make new content, pay for gear and come up with more random sidequests under the SHOTBYLARO brand. Thank you!", "s": "If you want to support my work, you can use Revolut or a bank transfer in CZK or EUR.", "r": "Support via Revolut", "n": "or", "z": "← Back to shotbylaro.eu"}, "ru": {"t": "Поддержать", "h": "Поддержи моё творчество", "p": "Каждый вклад помогает мне делать новый контент, покупать технику и придумывать новые случайные приключения под брендом SHOTBYLARO. Спасибо за поддержку!", "s": "Если хочешь поддержать моё творчество, можно через Revolut или банковским переводом в CZK или EUR.", "r": "Поддержать через Revolut", "n": "или", "z": "← Назад на shotbylaro.eu"}};
+    const PRVKY = [...document.querySelectorAll('[data-t]')];
+    TEXTY.cs = { t: document.title.split(' — ')[0] };
+    for (const el of PRVKY) TEXTY.cs[el.dataset.t] = el.textContent;
+    function nastavJazyk(j) {
+        document.documentElement.lang = j;
+        document.title = TEXTY[j].t + ' — SHOTBYLARO';
+        for (const el of PRVKY) el.textContent = TEXTY[j][el.dataset.t];
+        for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === j);
+    }
+    for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => nastavJazyk(b.dataset.lang);
+    const chce = new URLSearchParams(location.search).get('lang') || navigator.language.slice(0, 2);
+    nastavJazyk(['cs', 'en', 'ru'].includes(chce) ? chce : chce === 'sk' ? 'cs' : 'en');
+
     function switchCurrency(type) {
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.currency-content').forEach(content => content.classList.remove('active'));
